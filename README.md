@@ -18,7 +18,6 @@ Here is a high‑level overview of the pipeline:
 ## 📷 Example Workflow
 Below is an example layout you can copy into your GitHub README to display the original image, five refinement steps, and the final reconstruction. The arrows help show the progression:
 
-```
 ![original](images/original.jpg)
       ⬇️
 ![ref1](images/refinement_1.jpg)
@@ -33,7 +32,7 @@ Below is an example layout you can copy into your GitHub README to display the o
       ⬇️
 ✨ **Final Reconstruction** ✨
 ![final](images/reconstructed.jpg)
-```
+
 
 
 ---
