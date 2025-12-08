@@ -6,11 +6,45 @@ import numpy as np
 from pypolydim.export_vtk_utilities import ExportVTKUtilities
 import os
 from typing import List
+from scipy.interpolate import griddata
 
 
 def image_values(x, y, interp):
     return interp((x, y))
 
+
+def points_to_image(path_img: str, x, y, values, method='linear'):
+    # Opening the image and getting number of pixels per each dim
+    img = Image.open(path_img)
+    nx, ny = img.size
+
+    x_max: float = nx - 1
+    y_max: float = ny - 1
+
+    # Crea una griglia regolare con proporzioni corrette
+    xi = np.linspace(0, x_max, nx)
+    yi = np.linspace(0, y_max, ny)
+    grid_x, grid_y = np.meshgrid(xi, yi)
+
+    # Interpola i valori
+    img_data = griddata(
+        points=(x.flatten(), y.flatten()),
+        values=values.flatten(),
+        xi=(grid_x, grid_y),
+        method=method
+    )
+
+    # Capovolgi verticalmente per evitare inversione
+    img_data = np.flipud(img_data)
+
+    # Normalizza
+    img_norm = img_data - np.nanmin(img_data)
+    img_norm /= np.nanmax(img_norm) if np.nanmax(img_norm) != 0 else 1
+    img_uint8 = (img_norm * 255).astype(np.uint8)
+
+    # Crea immagine
+    img = Image.fromarray(img_uint8, mode='L')
+    return img
 
 def post_process_solution(geometry_utilities_confi: gedim.GeometryUtilitiesConfig,
                           mesh: gedim.MeshMatricesDAO,
@@ -224,7 +258,9 @@ def cell2_ds_to_refine_index_estimator(mesh, cell2_ds_squared_estimator, theta):
 
 def pics2mesh(path_img: str, tolerance1_d: float, tolerance2_d: float, mesh_max_relative_area: float,
               refinement_max_iterations: int, use_hanging_nodes: bool,
-              refinement_theta: float, refinement_tolerance: float, export_path: str):
+              refinement_theta: float, refinement_tolerance: float, export_path: str,
+              export_refinement_to_vtu: bool):
+
     # Opening the image and getting number of pixels per each dim
     img = Image.open(path_img)
     x, y = img.size
@@ -318,12 +354,13 @@ def pics2mesh(path_img: str, tolerance1_d: float, tolerance2_d: float, mesh_max_
         if not os.path.exists(export_mesh_path):
             os.makedirs(export_mesh_path)
 
-        vtk_utilities = ExportVTKUtilities()
-        vtk_utilities.export_mesh(export_mesh_path, mesh)
+        if export_refinement_to_vtu:
+            vtk_utilities = ExportVTKUtilities()
+            vtk_utilities.export_mesh(export_mesh_path, mesh)
 
         print("Compute Geometric Properties...")
-        mesh_geometric_data = polydim.pde_tools.mesh.pde_mesh_utilities.compute_mesh_2_d_geometry_data(
-            geometry_utilities, mesh_utilities, mesh)
+        ref_mesh_geometric_data = refinement_utilities.refine_polygon_cell_initialize_geometric_data(mesh)
+        mesh_geometric_data = refinement_utilities.convert_refinement_geometric_data_to_mesh_geometric_data(ref_mesh_geometric_data, mesh)
 
         num_cell0_ds = mesh.cell0_d_total_number()
 
@@ -386,16 +423,16 @@ def pics2mesh(path_img: str, tolerance1_d: float, tolerance2_d: float, mesh_max_
                                                            count_do_fs_data.num_total_do_fs,
                                                            mesh_size, error_l2 / norm_l2))
 
-        # refine_mesh(refinement_utilities,
-        #             cell2d_s_to_refine_index,
-        #             cell1d_s_quality_weight,
-        #             cell1d_s_aligned_weight,
-        #             mesh)
 
-        mesh_geometric_data_ref: gedim.RefinementUtilities.Cell2Ds_GeometricData = refinement_utilities.refine_polygon_cell_initialize_geometric_data(
-            mesh)
 
-        refinement_utilities.refine_mesh_2_d_triangles(geometry_utilities, cell2d_s_to_refine_index.tolist(), mesh_geometric_data_ref, mesh)
+        if use_hanging_nodes:
+            refinement_utilities.refine_mesh2_d(cell2d_s_to_refine_index.tolist(),
+                                                cell1d_s_quality_weight,
+                                                cell1d_s_aligned_weight,
+                                                ref_mesh_geometric_data,
+                                                mesh)
+        else:
+            refinement_utilities.refine_mesh_2_d_triangles(geometry_utilities, cell2d_s_to_refine_index.tolist(), ref_mesh_geometric_data, mesh)
 
         extraction_data = gedim.MeshUtilities.ExtractActiveMeshData()
         mesh_utilities.extract_active_mesh(mesh, extraction_data)
@@ -404,3 +441,8 @@ def pics2mesh(path_img: str, tolerance1_d: float, tolerance2_d: float, mesh_max_
 
         print("Refinement {} / {} Estimator {:<.3e} / {:<.3e}".format(refinement, refinement_max_iterations,
                                                                       estimator_eta / solution_norm_l2, tolerance))
+
+    evaluation_points = mesh.cell0_ds_coordinates()
+    solution_values = image_values(evaluation_points[0, :].T, evaluation_points[1, :].T, interp)
+
+    return mesh, evaluation_points, solution_values

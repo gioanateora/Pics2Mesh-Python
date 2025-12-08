@@ -1,11 +1,11 @@
 # 📸 Pics2Mesh
 
-**pics2mesh** is a Python package that reconstructs an image using a **mesh** refined through the **Finite Element Method (FEM)** or **Virtual Element Method (VEM)**. The goal is to approximate the original picture with increasing accuracy by performing multiple refinement steps.
+**Pics2Mesh** is a Python package that reconstructs an image using a **mesh** refined through the **Finite Element Method (FEM)** or **Virtual Element Method (VEM)**. The goal is to approximate the original picture with increasing accuracy by performing multiple refinement steps.
 
 ---
 
 ## 🧠 How It Works
-Pics2Mesh is built on top of [**pypolydim**](https://pypi.org/project/pypolydim/), which provides the underlying mesh representation and FEM refinement operations. Thus, to use this package, please cite the **PolyDiM** reference as indicated in the pypolydim documentation.
+Pics2Mesh is built on top of [**pypolydim**](https://pypi.org/project/pypolydim/), which provides the underlying mesh representation and FEM refinement operations. Thus, to use this package, please cite the [**PolyDiM**](www.polydim.it) reference as indicated in the pypolydim documentation.
 
 Here is a high‑level overview of the pipeline:
 1. **Input**: Start with an image.
@@ -16,33 +16,26 @@ Here is a high‑level overview of the pipeline:
 ---
 
 ## 📷 Example Workflow
-Below is an example layout you can copy into your GitHub README to display the original image, five refinement steps, and the final reconstruction. The arrows help show the progression:
+Below is an example that shows five refinement steps sampled from 41 steps performed, and the final reconstruction. The arrows help show the progression:
 
-![original](images/original.jpg)
+![original](images/original.png)
       ⬇️
-![ref1](images/refinement_1.jpg)
+![ref1](images/refinement_1.png)
       ⬇️
-![ref2](images/refinement_2.jpg)
+![ref2](images/refinement_2.png)
       ⬇️
-![ref3](images/refinement_3.jpg)
+![ref3](images/refinement_3.png)
       ⬇️
-![ref4](images/refinement_4.jpg)
+![ref4](images/refinement_4.png)
       ⬇️
-![ref5](images/refinement_5.jpg)
+![ref5](images/refinement_5.png)
       ⬇️
 ✨ **Final Reconstruction** ✨
-![final](images/reconstructed.jpg)
-
-
+![final](images/reconstructed.png)
 
 ---
 
-## 📦 Installation
-```bash
-pip install pics2mesh
-```
-
----
+These results are obtained with default arguments.
 
 ## 📝 Quick Usage
 ```python
