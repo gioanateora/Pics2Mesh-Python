@@ -1,0 +1,4 @@
+*Export*
+*.venv*
+*.idea*
+*__pycache*
