@@ -18,9 +18,10 @@ def main():
                         help="export refinements to vtu")
     args = parser.parse_args()
 
-    mesh, evaluation_points, solution_values = pics2mesh(args.img, args.tolerance1_d, args.tolerance2_d, args.max_relative_area,
-                                                         args.refinement_max_iter, args.use_hanging_nodes,
-                                                         args.ref_theta, args.ref_tol, args.export_path, args.export_refinement_to_vtu)
+    mesh, evaluation_points, solution_values = pics2mesh(args.img, args.tolerance1_d, args.tolerance2_d, 
+                                                         args.max_relative_area, args.refinement_max_iter,
+                                                         args.use_hanging_nodes, args.ref_theta, args.ref_tol,
+                                                         args.export_path, args.export_refinement_to_vtu)
 
     img = points_to_image(args.img, evaluation_points[0, :].T, evaluation_points[1, :].T, solution_values, method='linear')
     img.save(args.export_path + "/output.png")
